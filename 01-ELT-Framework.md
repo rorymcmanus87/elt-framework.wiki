@@ -18,7 +18,7 @@ Extract Load Transform (ELT) framework is a metadata orchestration framework for
 * Capability to integrate with Azure PaaS services like Diagnostic Logging.
 * Capability to integrate with Azure Diagnostics logging
 
-What ELT Framework is not ?
+# What ELT Framework is not ?
 * rules engine
 * code generator
 * Does not cater for streaming sources.
