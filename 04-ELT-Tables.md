@@ -88,12 +88,7 @@ Typical business rules for L1 Transformations:
 |IngestID|U|Ingestion workload for which this transformation applies to. An Ingestion workload can be transformed in more than one way.|||
 |NotebookPath|U|Folder path where the transform notebook is located in Databricks workspace||Shared/Common/C1|
 |NotebookName|U|Name of the Databricks transform notebook||C1Transform-Generic|
-|CustomParameters|U|JSON Object for Custom objects to be passed to the Databricks notebooks E.g. Conditional logic can be passed to L1Transform-Generic Databricks notebook to decide whether to pass the data through the Azure Sentiment Analysis API 		{
-			"Sentiment Analysis": {
-				"TextColumn": "Comments",
-				"Language": "en"
-			}
-		} ||C1Transform-Generic|
+|CustomParameters|U|JSON Object for Custom objects to be passed to the Databricks notebooks E.g. Conditional logic can be passed to L1Transform-Generic Databricks notebook to decide whether to pass the data through the Azure Sentiment Analysis API {"Sentiment Analysis": {"TextColumn": Comments","Language": "en"}} ||C1Transform-Generic|
 |InputRawFileSystem|U|File system/container where the raw files are located||raw|
 |InputRawFileFolder|U|Folder where the raw files are located||erp/gl/YYYY/MM|
 |InputRawFile|U|Raw file name||erp_gl_YYYYMMDD_HH_GUID.parquet|
