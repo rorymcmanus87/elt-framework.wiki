@@ -222,16 +222,17 @@ L2TransformInstance table records the execution of each run of an L2 transform p
 |DataToTimestamp|S|To Timestamp of input data from DWH if DeltaName is a timestamp column|||
 |DataFromNumber|S|From Running Number of input data from DWH if DeltaName is a running number column|||
 |DataToNumber|S|To Running Number of input data from DWH if DeltaName is a running number column|||
-|OutputL2CurateFileSystem|S|File system/container where the transformed files are written||curated|
+|OutputL2CuratedFileSystem|S|File system/container where the transformed files are written||curated|
 |OutputL2CuratedFolder|S|Folder where the transformed files are written||erp/gl-snapshot/2020/11|
 |OutputL2CuratedFile|S|Transformed file name||gl_snapshot_202011.parquet|
 |OutputL2CuratedFileDelimiter|S|Column Separator of transformed file when the file is CSV, TXT or tab separated. Not applicable for JSON, Parquet, ORC, XML files||\||
 |OutputL2CuratedFileFormat|S|Format of the transformed file||parquet\|csv\|orc|
 |OutputL2CuratedFileWriteMode|S|Control field that determines how the transformed data is written to curated file. Valid values are append, overwrite,ignore,error or errorifexists|overwrite|overwrite|
-|OutputDWStagingTable|S|Temporary DWH table that stages the transformed data for MERGE updates ||STG.FIN_GLSnapshot|
+|OutputEntityName|U|DeltaLake table name||dta.Salesforce_Account|
+|OuputEntityFileSystem|U|File system/container where DeltaLake Table is stored||raw-zone|
+|OuputEntityFolder|U|Unique folder where the DeltaLake Table is stored||salesforce/account|
+|OutputEntityWriteMode|U|Control field that determines how the transformed data is written to DeltaTable. Valid values are append, overwrite,ignore,error or errorifexists|append|append|
 |LookupColumns|S|Unique Key Columns that is required for MERGE updates. If there are multiple columns separate them with a pipe (\|)|| company_code\|gl_code\|start_date|
-|OutputDWTable|S|DWH table that stores the transformed data||FIN.GLSnapshot|
-|OutputDWTableWriteMode|S|Control field that determines how the transformed data is written to DWH table. Valid values are append, overwrite,ignore,error and errorifexists|append|append|
 |InputCount|S|Number of input records|||
 |L2TransformCount|S|Number of transformed records|||
 |L2TransformStartTimestamp|S|Timestamp when the transformation started|||
