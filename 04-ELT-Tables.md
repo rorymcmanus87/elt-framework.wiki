@@ -121,7 +121,7 @@ L1TransformInstance table records the execution of each run of an L1 transform p
 |IngestID|S|Ingest Definition ID|||
 |NotebookName|S|Name of the Databricks transform notebook||C1Transform-Generic|
 |NotebookPath|S|Folder path where the transform notebook is located in Databricks workspace||Shared/Common/C1|
-|CustomParameters|U|Custom JSON Object to be passed to the Databricks notebooks Example - Conditional logic can be passed to L1Transform-Generic 
+|CustomParameters|U|Custom JSON Object to be passed to the Databricks notebooks Example - Conditional logic can be passed to L1Transform-Generic Databricks notebook to decide whether to pass the data through the Azure Sentiment Analysis API ||{"Sentiment Analysis": {"TextColumn": Comments","Language": "en"}}|
 |InputRawFileSystem|S|File system/container where the raw files are located||raw|
 |InputRawFileFolder|S|Folder where the raw files are located||erp/gl/2020/11|
 |InputRawFile|S|Raw file name||erp_gl_20201104_07_b20469a3-d31e-4276-8677-9e6f6279660a.parquet|
@@ -161,12 +161,12 @@ Typical L2 Transformations:
 
 | **Column**                    | **System/User**|**Description**|**Default**|**Example**|
 |:---------------------------|:-------------|:-------------|:-------------|:-------------|
-|L2TransformID|U|System generated sequence number to identify a Level 2 Transform configuration|||
+|L2TransformID|U| System-generated sequence number to identify a Level 2 Transform configuration|||
 |IngestID|U|Ingestion workload for which this transformation applies to. An Ingestion workload can be transformed in more than one way.|||
 |L1TransformID|U|Level 1 transformation id for which this transformation applies to. A Level 1 transformation can be transformed in more than one way.|||
 |NotebookPath|U|Folder path where the transform notebook is located in Databricks workspace||Shared/Common/C2|
 |NotebookName|U|Name of the Databricks transform notebook|C2Transform-FromDWH-ToC2-Generic|
-|CustomParameters|U|Custom JSON Object to be passed to the Databricks notebooks Example - Conditional logic can be passed to L1Transform-Generic 
+|CustomParameters|U|Custom JSON Object to be passed to the Databricks notebooks Example - Conditional logic can be passed to L1Transform-Generic Databricks notebook to decide whether to pass the data through the Azure Sentiment Analysis API ||{"Sentiment Analysis": {"TextColumn": Comments","Language": "en"}}|
 |InputType|U|Type of data source for this transformation. Allowed values - Raw, Curated, Datawarehouse||
 |InputFileSystem|U|File system/container of input file. The input file could be in raw zone, trusted zone or curated  zone||trusted|
 |InputFileFolder|U|Folder where the input files are located||erp/gl/YYYY/MM|
@@ -210,13 +210,14 @@ L2TransformInstance table records the execution of each run of an L2 transform p
 |L1TransformID|S|Level 1 Transformation definition ID|||
 |NotebookPath|S|Folder path where the transform notebook is located in Databricks workspace||C2Transform-FromDWH-ToC2-Generic|
 |NotebookName|S|Name of the Databricks transform notebook||Shared/Common/C2|
+|CustomParameters|U|Custom JSON Object to be passed to the Databricks notebooks Example - Conditional logic can be passed to L1Transform-Generic Databricks notebook to decide whether to pass the data through the Azure Sentiment Analysis API ||{"Sentiment Analysis": {"TextColumn": Comments","Language": "en"}}|
 |InputFileSystem|S|File system/container where the input files are located. The input files could be located anywhere in the data lake - raw zone, curated 1 zone, curated 2 zone||trusted|
 |InputFileFolder|S|Folder where the input files are located||erp/gl/2020/11|
 |InputFile|S|Raw file name||erp_gl_20201105_00_b20469a3-d31e-4276-8677-9e6f6279660a.parquet|
 |InputFileDelimiter|S|Column Separator of raw file when the file is CSV, TXT or tab separated. Not applicable for JSON, Parquet, ORC, XML files||\||
 |InputFileHeaderFlag|S|Flag (1/0) to indicate if the raw file has a header. Header=1, No Header=0||1|
-|InputDWTable|S|Name of DWH table is the input data is coming from DWH||FIN.GL|
-|DeltaName|S|High watermark column of DWH table. This could be a timestamp or running number field. If blank all records from InputDWTable is considered for transformation|||
+|InputEntityName|S|Name of DWH table is the input data is coming from DWH||FIN.GL|
+|WatermarkName|S|High watermark column of DWH table. This could be a timestamp or running number field. If blank all records from InputDWTable is considered for transformation|||
 |DataFromTimestamp|S|From Timestamp of input data from DWH if DeltaName is a timestamp column|||
 |DataToTimestamp|S|To Timestamp of input data from DWH if DeltaName is a timestamp column|||
 |DataFromNumber|S|From Running Number of input data from DWH if DeltaName is a running number column|||
