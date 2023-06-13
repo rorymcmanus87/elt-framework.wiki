@@ -73,7 +73,7 @@ IngestInstance table records the execution of each run of an ingest pipeline. Th
 ***
 
 # 3. L1TransformDefinition
-Level 1 Transformation is application of business rules to raw data. L1TransformDefinition defines how transformation is configured to transform data from raw zone and write the output to Curated1 zone and DWH.
+Level 1 Transformation is application of business rules to raw data. L1TransformDefinition defines how transformation is configured to transform data from raw zone and write the output to Curated1 zone and DeltaLake.
 
 Typical business rules for L1 Transformations:
 - De-duplication.
@@ -88,22 +88,15 @@ Typical business rules for L1 Transformations:
 |IngestID|U|Ingestion workload for which this transformation applies to. An Ingestion workload can be transformed in more than one way.|||
 |NotebookPath|U|Folder path where the transform notebook is located in Databricks workspace||Shared/Common/C1|
 |NotebookName|U|Name of the Databricks transform notebook||C1Transform-Generic|
-|CustomParameters|U|JSON Object for Custom objects to be passed to the Databricks notebooks E.g. Conditional logic can be passed to L1Transform-Generic Databricks notebook to decide whether to pass the data through the Azure Sentiment Analysis API ||{"Sentiment Analysis": {"TextColumn": Comments","Language": "en"}}|
+|CustomParameters|U|Custom JSON Object to be passed to the Databricks notebooks Example - Conditional logic can be passed to L1Transform-Generic Databricks notebook to decide whether to pass the data through the Azure Sentiment Analysis API ||{"Sentiment Analysis": {"TextColumn": Comments","Language": "en"}}|
 |InputRawFileSystem|U|File system/container where the raw files are located||raw|
 |InputRawFileFolder|U|Folder where the raw files are located||erp/gl/YYYY/MM|
 |InputRawFile|U|Raw file name||erp_gl_YYYYMMDD_HH_GUID.parquet|
 |InputRawFileDelimiter|U|Column Separator of raw file when the file is CSV, TXT or tab separated. Not applicable for JSON, Parquet, ORC, XML files||\||
 |InputFileHeaderFlag|U|Flag (1/0) to indicate if the raw file has a header. Header=1, No Header=0||1|
-|OutputL1CurateFileSystem|U|File system/container where the transformed files will be written||trusted|
-|OutputL1CuratedFolder|U|Folder where the transformed files will be written||erp/gl/YYYY/MM|
-|OutputL1CuratedFile|U|Transformed file name||erp_gl_YYYYMMDD_HH_GUID.parquet|
-|OutputL1CuratedFileDelimiter|U|Column Separator of transformed file when the file is CSV, TXT or tab separated. Not applicable for JSON, Parquet, ORC, XML files||\||
-|OutputL1CuratedFileFormat|U|Type of transformed file||Parquet/ORC/CSV|
-|OutputL1CuratedFileWriteMode|U|Control field that determines how the transformed data is written to curated file. Valid values are append, overwrite,ignore,error or errorifexists|overwrite|append|
-|OutputDWStagingTable|U|Temporary DWH table that stages the transformed data for MERGE updates. This field must be populated if you want to use Upsert to guarantee unique keys (as defined by LookupColumns). Set this field to NULL if you want to Insert all new records without checking for uniqueness (which may cause duplicate records) ||STG.FIN_GL|
-|LookupColumns|U|Unique Key Columns that is required for MERGE updates. If there are multiple columns separate them with a pipe (\|)|| company_code\|gl_code\|start_date|
-|OutputDWTable|U|DWH table that stores the transformed data||FIN.GL|
-|OutputDWTableWriteMode|U|Control field that determines how the transformed data is written to DWH table. Valid values are append, overwrite, ignore, error or errorifexists. "overwrite" – truncates all existing records from table before inserting new records. Use this if every load is a drop and full reload. "append" – keeps existing records, and inserts/updates new records into the table. Use this for delta loads. "ignore" – skips the insert/update if the data already exists in table. "error" or "errorifexists" – throws an exception if data already exists|append||
+|OuputEntityFileSystem|U|File system/container where DeltaLake Table is stored||raw-zone|
+|OutputEntityName|U|Unique folder where the DeltaLake Table is stored||salesforce/account|
+|OutputEntityWriteMode|U|Control field that determines how the transformed data is written to DeltaTable. Valid values are append, overwrite, ignore, error or errorifexists. "overwrite" – truncates all existing records from table before inserting new records. Use this if every load is a drop and full reload. "append" – keeps existing records, and inserts/updates new records into the table. Use this for delta loads. "ignore" – skips the insert/update if the data already exists in table. "error" or "errorifexists" – throws an exception if data already exists|append||
 |MaxRetries|U|Maximum number of times a failed transform will try to re-run before it gives up.|3||
 |DeltaName|U|Delta column name, same value as the ingest record DeltaName||last_updated|
 |ActiveFlag|U|Flag(1/0) to activate/deactivate the transform. Active=1|||
