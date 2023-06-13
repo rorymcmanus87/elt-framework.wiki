@@ -86,8 +86,8 @@ Typical business rules for L1 Transformations:
 |:---------------------------|:-------------|:-------------|:-------------|:-------------|
 |L1TransformID|S|System generated running number that identifies a Level 1 Transform configuration|||
 |IngestID|U|Ingestion workload for which this transformation applies to. An Ingestion workload can be transformed in more than one way.|||
-|NotebookPath|U|Folder path where the transform notebook is located in Databricks workspace||Shared/Common/C1|
-|NotebookName|U|Name of the Databricks transform notebook||C1Transform-Generic|
+|NotebookPath|U|Folder path where the transform notebook is located in Databricks workspace||Shared/Common/L1|
+|NotebookName|U|Name of the Databricks transform notebook||L1Transform-Generic|
 |CustomParameters|U|Custom JSON Object to be passed to the Databricks notebooks Example - Conditional logic can be passed to L1Transform-Generic Databricks notebook to decide whether to pass the data through the Azure Sentiment Analysis API ||{"Sentiment Analysis": {"TextColumn": Comments","Language": "en"}}|
 |InputRawFileSystem|U|File system/container where the raw files are located||raw|
 |InputRawFileFolder|U|Folder where the raw files are located||erp/gl/YYYY/MM|
@@ -119,8 +119,8 @@ L1TransformInstance table records the execution of each run of an L1 transform p
 |L1TransformID|S|Level 1 Transformation definition ID|||
 |IngestInstanceID|S|Ingest Instance that created this transformation record|||
 |IngestID|S|Ingest Definition ID|||
-|NotebookName|S|Name of the Databricks transform notebook||C1Transform-Generic|
-|NotebookPath|S|Folder path where the transform notebook is located in Databricks workspace||Shared/Common/C1|
+|NotebookName|S|Name of the Databricks transform notebook||L1Transform-Generic|
+|NotebookPath|S|Folder path where the transform notebook is located in Databricks workspace||Shared/Common/L1|
 |CustomParameters|U|Custom JSON Object to be passed to the Databricks notebooks Example - Conditional logic can be passed to L1Transform-Generic Databricks notebook to decide whether to pass the data through the Azure Sentiment Analysis API ||{"Sentiment Analysis": {"TextColumn": Comments","Language": "en"}}|
 |InputRawFileSystem|S|File system/container where the raw files are located||raw|
 |InputRawFileFolder|S|Folder where the raw files are located||erp/gl/2020/11|
