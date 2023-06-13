@@ -10,12 +10,12 @@ IngestDefintition is a configuration table that specifies how the data is extrac
 | Backend                   |U|Repository Type of data source||  On-Premise SQL/Oracle/HTTP API/Drop File|
 | DataFormat                |U|Format in which data is available from data source||Table/View/CSV/JSON/OpenHub/Stored Procedure|
 | EntityName                |U|Base Table/View/API End Point||Finance.GL or API End Point|
-| WatermarkName             |U| Column of Entity that will be used as delta/watermark column. Set to NULL if table needs to be fully ingested every time. This column can be timestamp or running number column||LAST_UPDATED|
-| WatermarkFormat           |U|Format string to format the DeltaDate/DeltaNumber in the generated query WHERE clause. See https://docs.microsoft.com/en-us/sql/t-sql/functions/format-transact-sql for format patterns. Set to NULL to use the default format||dd MMM yyyy HH:mm|
-| LastWatermarkDate         |S/U|The last delta timestamp as updated by the pipeline after successful run. For the first time run, this value must be set by user to an appropriate value such as today or earliest available timestamp. Only applicable if DeltaName is set.||Today|
-| LastWatermarkNumber           |S/U|Running Number of Entity that will be used as delta/watermark column. Set to NULL if table needs to be fully ingested every time or if the delta column is not a running number||OHREQUID|
-| MaxIntervalMinutes        |U|Maximum time range in minutes for which data is extracted. The data is extracted from source for the range from LastDeltaDate to (LastDeltaDate +MaxIntervalMinutes). If not specified the date range for extract is between LastDeltaDate and Now||*1 Day =1440 minutes,Daily Extract *1440/24= Hourly extract|
-| MaxIntervalNumber         |U|Maximum number range for which data is extracted. The data is extracted from source for the range from LastDeltaNumber to (LastDeltaNumber +MaxIntervalNumber). If not specified the number range for extract is between LastDeltaNumber and current|||
+| WatermarkName             |U| Column of Entity that will be used as watermark column. Set to NULL if table needs to be fully ingested every time. This column can be timestamp or running number column||LAST_UPDATED|
+| WatermarkFormat           |U|Format string to format the WatermarkDate/WatermarkNumber in the generated query WHERE clause. See https://docs.microsoft.com/en-us/sql/t-sql/functions/format-transact-sql for format patterns. Set to NULL to use the default format||dd MMM yyyy HH:mm|
+| LastWatermarkDate         |S/U|The last Watermark timestamp as updated by the pipeline after successful run. For the first time run, this value must be set by user to an appropriate value such as today or earliest available timestamp. Only applicable if WatermarkName is set.||Today|
+| LastWatermarkNumber           |S/U|Running Number of Entity that will be used as watermark column. Set to NULL if table needs to be fully ingested every time or if the Watermark column is not a running number||OHREQUID|
+| MaxIntervalMinutes        |U|Maximum time range in minutes for which data is extracted. The data is extracted from source for the range from LastWatermarkDate to (LastWatermarkDate +MaxIntervalMinutes). If not specified the date range for extract is between LastWatermarkDate and Now||*1 Day =1440 minutes,Daily Extract *1440/24= Hourly extract|
+| MaxIntervalNumber         |U|Maximum number range for which data is extracted. The data is extracted from source for the range from LastWatermarkNumber to (LastWatermarkNumber +MaxIntervalNumber). If not specified the number range for extract is between LastWatermarkNumber and current|||
 | DataMapping |U|DataMapping column can be used in 2 ways : (a) To give meaningful name to source column. For E.g to rename SAP German column names to English names. (b) To supply headers to external files that don't have a header.  Follow instructions mentioned here - Azure Data Factory TabularTranslator column mapping. Specified as a JSON array as per the Microsoft documentation https://docs.microsoft.com/en-us/azure/data-factory/copy-activity-schema-and-type-mapping#explicit-mapping||E.g 1 - To rename columns:[{ "source": { "name": "UCINSTALLA" }, "sink": { "name": "InstallationNumber" } }, { "source": { "name": "DIVISION" }, "sink": { "name": "Division" } } ] E.g 2 - To supply headers:[{"source":{"ordinal":1},"sink":{"name":"NMI"}},{"source":{"ordinal":2},"sink":{"name":"SUPPLY_SUBSTATION_FULL_NUMBER"}}]|
 | SourceFileDropFileSystem  |U|File System/Container where the external data files are uploaded in data lake             ||drop|
 | SourceFileDropFolder      |U|Folder within the File System/Container where the external data files are uploaded in data lake||budget/YYYY/MM/DD|
@@ -73,7 +73,7 @@ IngestInstance table records the execution of each run of an ingest pipeline. Th
 ***
 
 # 3. L1TransformDefinition
-Level 1 Transformation is application of business rules to raw data. L1TransformDefinition defines how transformation is configured to transform data from raw zone and write the output to Curated1 zone and DeltaLake.
+Level 1 Transformation is application of business rules to raw data. L1TransformDefinition defines how transformation is configured to transform data from raw zone and write the output to Curated1 zone and DeltaLake table.
 
 Typical business rules for L1 Transformations:
 - De-duplication.
@@ -97,10 +97,10 @@ Typical business rules for L1 Transformations:
 |OuputEntityFileSystem|U|File system/container where DeltaLake Table is stored||raw-zone|
 |OuputEntityFolder|U|Unique folder where the DeltaLake Table is stored||salesforce/account|
 |OutputEntityName|U|DeltaLake table name||dta.Salesforce_Account|
-|OutputEntityWriteMode|U|Control field that determines how the transformed data is written to DeltaTable. Valid values are append, overwrite, ignore, error or errorifexists. "overwrite" – truncates all existing records from table before inserting new records. Use this if every load is a drop and full reload. "append" – keeps existing records, and inserts/updates new records into the table. Use this for delta loads. "ignore" – skips the insert/update if the data already exists in table. "error" or "errorifexists" – throws an exception if data already exists|append||
+|OutputEntityWriteMode|U|Control field that determines how the transformed data is written to DeltaLake. Valid values are append, overwrite, ignore, error or errorifexists. "overwrite" – truncates all existing records from table before inserting new records. Use this if every load is a drop and full reload. "append" – keeps existing records, and inserts/updates new records into the table. Use this for delta loads. "ignore" – skips the insert/update if the data already exists in table. "error" or "errorifexists" – throws an exception if data already exists|append||
 |MaxRetries|U|Maximum number of times a failed transform will try to re-run before it gives up.|3||
 |LookupColumns|S|Unique Key Columns that is required for MERGE updates. If there are multiple columns separate them with a pipe (\|)|| company_code\|gl_code\|start_dt|
-|WatermarkName|U|Delta column name, same value as the ingest record DeltaName||last_updated|
+|WatermarkName|U|Watermark column name, same value as the ingest record WatermarkName||last_updated|
 |ActiveFlag|U|Flag(1/0) to activate/deactivate the transform. Active=1|||
 |CreatedBy|S|User who created this record|LoginID||
 |CreatedTimestamp|S|Timestamp of record creation|Now||
@@ -128,10 +128,10 @@ L1TransformInstance table records the execution of each run of an L1 transform p
 |InputRawFileDelimiter|S|Column Separator of raw file when the file is CSV, TXT or tab separated. Not applicable for JSON, Parquet, ORC, XML files||\||
 |InputFileHeaderFlag|S|Flag (1/0) to indicate if the raw file has a header. Header=1, No Header=0||1|
 |LookupColumns|S|Unique Key Columns that is required for MERGE updates. If there are multiple columns separate them with a pipe (\|)|| company_code\|gl_code\|start_dt|
-|OuputEntityFileSystem|U|File system/container where DeltaLake Table is stored||raw-zone|
-|OuputEntityFolder|U|Unique folder where the DeltaLake Table is stored||salesforce/account|
+|OuputEntityFileSystem|U|File system/container where DeltaLake table is stored||raw-zone|
+|OuputEntityFolder|U|Unique folder where the DeltaLake table is stored||salesforce/account|
 |OutputEntityName|U|DeltaLake table name||dta.Salesforce_Account|
-|OutputEntityWriteMode|S|Control field that determines how the transformed data is written to DeltaTable. Valid values are append, overwrite,ignore,error and errorifexists|append|append|
+|OutputEntityWriteMode|S|Control field that determines how the transformed data is written to DeltaLake table. Valid values are append, overwrite,ignore,error and errorifexists|append|append|
 |IngestCount|S|Total number of records extracted from data source|||
 |L1TransformCount|S|Total Number of records after transformation|||
 |L1TransformStartTimestamp|S|Timestamp when the transform started|||
@@ -150,7 +150,7 @@ L1TransformInstance table records the execution of each run of an L1 transform p
 ***
 
 # 5. L2TransformDefinition
-Level 2 Transformation is second level of transformation of data. L2TransformDefinition defines how transformation is configured to transform data from raw zone, curated1 zone and DWH and write the output to Curated2 zone and DWH.
+Level 2 Transformation is second level of transformation of data. L2TransformDefinition defines how transformation is configured to transform data from raw zone, curated1 zone and DeltaLake and write the output to Curated2 zone and DeltaLake.
 
 Typical L2 Transformations:
 - Aggregation
@@ -165,7 +165,7 @@ Typical L2 Transformations:
 |IngestID|U|Ingestion workload for which this transformation applies to. An Ingestion workload can be transformed in more than one way.|||
 |L1TransformID|U|Level 1 transformation id for which this transformation applies to. A Level 1 transformation can be transformed in more than one way.|||
 |NotebookPath|U|Folder path where the transform notebook is located in Databricks workspace||Shared/Common/C2|
-|NotebookName|U|Name of the Databricks transform notebook|C2Transform-FromDWH-ToC2-Generic|
+|NotebookName|U|Name of the Databricks transform notebook|L2Transform-AW-BadReviews|
 |CustomParameters|U|Custom JSON Object to be passed to the Databricks notebooks Example - Conditional logic can be passed to L1Transform-Generic Databricks notebook to decide whether to pass the data through the Azure Sentiment Analysis API ||{"Sentiment Analysis": {"TextColumn": Comments","Language": "en"}}|
 |InputType|U|Type of data source for this transformation. Allowed values - Raw, Curated, Datawarehouse||
 |InputFileSystem|U|File system/container of input file. The input file could be in raw zone, trusted zone or curated  zone||trusted|
@@ -174,11 +174,11 @@ Typical L2 Transformations:
 |InputFileDelimiter|U|Column Separator of input file when the file is CSV, TXT or tab separated. Not applicable for JSON, Parquet, ORC, XML files||\||
 |InputFileHeaderFlag|U|Flag (1/0) to indicate if the input file has a header. Header=1, No Header=0||1|
 |InputEntityName|U|Input DeltaLake table||dta.Salesforce_Contact|
-|DeltaName|U|High watermark timestamp column name for input DeltaLake||LAST_UPDATED|
-|LastWatermarkDate|U|High watermark value for delta column||Today|
-|LastWatermarkNumber|U||||High watermark running number column name for input DWH table||
-|MaxIntervalMinutes|U|Maximum time range in minutes for which data is extracted. The data is extracted from source for the range from LastDeltaDate to (LastDeltaDate +MaxIntervalMinutes). If not specified the date range for extract is between LastDeltaDate and Now||*1 Day =1440 minutes,Daily Extract *1440/24= Hourly extract|
-|MaxIntervalNumber|U|Maximum number range for which data is extracted. The data is extracted from source for the range from LastDeltaNumber to (LastDeltaNumber +MaxIntervalNumber). If not specified the number range for extract is between LastDeltaNumber and current|||
+|WatermarkName|U|High watermark timestamp column name for input DeltaLake||LAST_UPDATED|
+|LastWatermarkDate|U|High watermark value for Watermark column||Today|
+|LastWatermarkNumber|U||||High watermark running number column name for input DeltaLake table||
+|MaxIntervalMinutes|U|Maximum time range in minutes for which data is extracted. The data is extracted from source for the range from LastWatermarkDate to (LastWatermarkDate +MaxIntervalMinutes). If not specified the date range for extract is between LastWatermarkDate and Now||*1 Day =1440 minutes,Daily Extract *1440/24= Hourly extract|
+|MaxIntervalNumber|U|Maximum number range for which data is extracted. The data is extracted from source for the range from LastWatermarkNumber to (LastWatermarkNumber +MaxIntervalNumber). If not specified the number range for extract is between LastWatermarkNumber and current|||
 |MaxRetries|U|Maximum number of times a failed transformation will try to re-run before it gives up.||3||
 |OutputL2CurateFileSystem|U|File system/container where the transformed files will be written||curated|
 |OutputL2CuratedFolder|U|Folder where the transformed files will be written||erp/gl-snapshot/2020/11|
@@ -190,7 +190,7 @@ Typical L2 Transformations:
 |OutputEntityName|U|DeltaLake table name||dta.Salesforce_Account|
 |OuputEntityFileSystem|U|File system/container where DeltaLake Table is stored||raw-zone|
 |OuputEntityFolder|U|Unique folder where the DeltaLake Table is stored||salesforce/account|
-|OutputEntityWriteMode|U|Control field that determines how the transformed data is written to DeltaTable. Valid values are append, overwrite,ignore,error or errorifexists|append|append|
+|OutputEntityWriteMode|U|Control field that determines how the transformed data is written to DeltaLake. Valid values are append, overwrite,ignore,error or errorifexists|append|append|
 |ActiveFlag|U|Flag(1/0) to activate/deactivate the transform. Active=1|||
 |CreatedBy|S|User who created this record|LoginID||
 |CreatedTimestamp|S|Timestamp of record creation|Now||
@@ -208,7 +208,7 @@ L2TransformInstance table records the execution of each run of an L2 transform p
 |L2TransformID|S|Level 2 Transformation definition ID|||
 |IngestID|S|Ingest Definition ID|||
 |L1TransformID|S|Level 1 Transformation definition ID|||
-|NotebookPath|S|Folder path where the transform notebook is located in Databricks workspace||C2Transform-FromDWH-ToC2-Generic|
+|NotebookPath|S|Folder path where the transform notebook is located in Databricks workspace||L2Transform-AW-BadReviews|
 |NotebookName|S|Name of the Databricks transform notebook||Shared/Common/C2|
 |CustomParameters|U|Custom JSON Object to be passed to the Databricks notebooks Example - Conditional logic can be passed to L1Transform-Generic Databricks notebook to decide whether to pass the data through the Azure Sentiment Analysis API ||{"Sentiment Analysis": {"TextColumn": Comments","Language": "en"}}|
 |InputFileSystem|S|File system/container where the input files are located. The input files could be located anywhere in the data lake - raw zone, curated 1 zone, curated 2 zone||trusted|
@@ -216,12 +216,12 @@ L2TransformInstance table records the execution of each run of an L2 transform p
 |InputFile|S|Raw file name||erp_gl_20201105_00_b20469a3-d31e-4276-8677-9e6f6279660a.parquet|
 |InputFileDelimiter|S|Column Separator of raw file when the file is CSV, TXT or tab separated. Not applicable for JSON, Parquet, ORC, XML files||\||
 |InputFileHeaderFlag|S|Flag (1/0) to indicate if the raw file has a header. Header=1, No Header=0||1|
-|InputEntityName|S|Name of DWH table is the input data is coming from DWH||FIN.GL|
-|WatermarkName|S|High watermark column of DWH table. This could be a timestamp or running number field. If blank all records from InputDWTable is considered for transformation|||
-|DataFromTimestamp|S|From Timestamp of input data from DWH if DeltaName is a timestamp column|||
-|DataToTimestamp|S|To Timestamp of input data from DWH if DeltaName is a timestamp column|||
-|DataFromNumber|S|From Running Number of input data from DWH if DeltaName is a running number column|||
-|DataToNumber|S|To Running Number of input data from DWH if DeltaName is a running number column|||
+|InputEntityName|S|Name of DeltaLake table is the input data is coming from DeltaLake||FIN.GL|
+|WatermarkName|S|High watermark column of DeltaLake table. This could be a timestamp or running number field. If blank all records from InputDWTable is considered for transformation|||
+|DataFromTimestamp|S|From Timestamp of input data from DeltaLake if WatermarkName is a timestamp column|||
+|DataToTimestamp|S|To Timestamp of input data from DeltaLake table if WatermakName is a timestamp column|||
+|DataFromNumber|S|From Running Number of input data from DeltaLake if WatermakName is a running number column|||
+|DataToNumber|S|To Running Number of input data from DeltaLake if WatermakName is a running number column|||
 |OutputL2CuratedFileSystem|S|File system/container where the transformed files are written||curated|
 |OutputL2CuratedFolder|S|Folder where the transformed files are written||erp/gl-snapshot/2020/11|
 |OutputL2CuratedFile|S|Transformed file name||gl_snapshot_202011.parquet|
@@ -231,7 +231,7 @@ L2TransformInstance table records the execution of each run of an L2 transform p
 |OutputEntityName|U|DeltaLake table name||dta.Salesforce_Account|
 |OuputEntityFileSystem|U|File system/container where DeltaLake Table is stored||raw-zone|
 |OuputEntityFolder|U|Unique folder where the DeltaLake Table is stored||salesforce/account|
-|OutputEntityWriteMode|U|Control field that determines how the transformed data is written to DeltaTable. Valid values are append, overwrite,ignore,error or errorifexists|append|append|
+|OutputEntityWriteMode|U|Control field that determines how the transformed data is written to DeltaLake. Valid values are append, overwrite,ignore,error or errorifexists|append|append|
 |LookupColumns|S|Unique Key Columns that is required for MERGE updates. If there are multiple columns separate them with a pipe (\|)|| company_code\|gl_code\|start_date|
 |InputCount|S|Number of input records|||
 |L2TransformCount|S|Number of transformed records|||
