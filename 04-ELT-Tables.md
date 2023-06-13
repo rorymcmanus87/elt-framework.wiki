@@ -96,10 +96,11 @@ Typical business rules for L1 Transformations:
 |InputFileHeaderFlag|U|Flag (1/0) to indicate if the raw file has a header. Header=1, No Header=0||1|
 |OuputEntityFileSystem|U|File system/container where DeltaLake Table is stored||raw-zone|
 |OuputEntityFolder|U|Unique folder where the DeltaLake Table is stored||salesforce/account|
-|OutputEntityName|U|DeltaLake table name||salesforce/account|
+|OutputEntityName|U|DeltaLake table name||dta.Salesforce_Account|
 |OutputEntityWriteMode|U|Control field that determines how the transformed data is written to DeltaTable. Valid values are append, overwrite, ignore, error or errorifexists. "overwrite" – truncates all existing records from table before inserting new records. Use this if every load is a drop and full reload. "append" – keeps existing records, and inserts/updates new records into the table. Use this for delta loads. "ignore" – skips the insert/update if the data already exists in table. "error" or "errorifexists" – throws an exception if data already exists|append||
 |MaxRetries|U|Maximum number of times a failed transform will try to re-run before it gives up.|3||
-|DeltaName|U|Delta column name, same value as the ingest record DeltaName||last_updated|
+|LookupColumns|S|Unique Key Columns that is required for MERGE updates. If there are multiple columns separate them with a pipe (\|)|| company_code\|gl_code\|start_dt|
+|WatermarkName|U|Delta column name, same value as the ingest record DeltaName||last_updated|
 |ActiveFlag|U|Flag(1/0) to activate/deactivate the transform. Active=1|||
 |CreatedBy|S|User who created this record|LoginID||
 |CreatedTimestamp|S|Timestamp of record creation|Now||
