@@ -121,21 +121,17 @@ L1TransformInstance table records the execution of each run of an L1 transform p
 |IngestID|S|Ingest Definition ID|||
 |NotebookName|S|Name of the Databricks transform notebook||C1Transform-Generic|
 |NotebookPath|S|Folder path where the transform notebook is located in Databricks workspace||Shared/Common/C1|
+|CustomParameters|U|Custom JSON Object to be passed to the Databricks notebooks Example - Conditional logic can be passed to L1Transform-Generic 
 |InputRawFileSystem|S|File system/container where the raw files are located||raw|
 |InputRawFileFolder|S|Folder where the raw files are located||erp/gl/2020/11|
 |InputRawFile|S|Raw file name||erp_gl_20201104_07_b20469a3-d31e-4276-8677-9e6f6279660a.parquet|
 |InputRawFileDelimiter|S|Column Separator of raw file when the file is CSV, TXT or tab separated. Not applicable for JSON, Parquet, ORC, XML files||\||
 |InputFileHeaderFlag|S|Flag (1/0) to indicate if the raw file has a header. Header=1, No Header=0||1|
-|OutputL1CurateFileSystem|S|File system/container where the transformed files will be written||trusted|
-|OutputL1CuratedFolder|S|Folder where the transformed files will be written||erp/gl/2020/11|
-|OutputL1CuratedFile|S|Transformed file name||mdw_npd_interval_data_20190912_16_b20469a3-d31e-4276-8677-9e6f6279660a.parquet|
-|OutputL1CuratedFileDelimiter|S|Column Separator of transformed file when the file is CSV, TXT or tab separated. Not applicable for JSON, Parquet, ORC, XML files||\||
-|OutputL1CuratedFileFormat|S|Type of transformed file||Parquet/ORC/CSV|
-|OutputL1CuratedFileWriteMode|S|Control field that determines how the transformed data is written to curated file. Valid values are append, overwrite,ignore,error or errorifexists|overwrite|overwrite|
-|OutputDWStagingTable|S|Temporary DWH table that stages the transformed data for MERGE updates ||STG.FIN_GL|
 |LookupColumns|S|Unique Key Columns that is required for MERGE updates. If there are multiple columns separate them with a pipe (\|)|| company_code\|gl_code\|start_dt|
-|OutputDWTable|S|DWH table that stores the transformed data||FIN.GL|
-|OutputDWTableWriteMode|S|Control field that determines how the transformed data is written to DWH table. Valid values are append, overwrite,ignore,error and errorifexists|append|append|
+|OuputEntityFileSystem|U|File system/container where DeltaLake Table is stored||raw-zone|
+|OuputEntityFolder|U|Unique folder where the DeltaLake Table is stored||salesforce/account|
+|OutputEntityName|U|DeltaLake table name||dta.Salesforce_Account|
+|OutputEntityWriteMode|S|Control field that determines how the transformed data is written to DeltaTable. Valid values are append, overwrite,ignore,error and errorifexists|append|append|
 |IngestCount|S|Total number of records extracted from data source|||
 |L1TransformCount|S|Total Number of records after transformation|||
 |L1TransformStartTimestamp|S|Timestamp when the transform started|||
@@ -170,16 +166,17 @@ Typical L2 Transformations:
 |L1TransformID|U|Level 1 transformation id for which this transformation applies to. A Level 1 transformation can be transformed in more than one way.|||
 |NotebookPath|U|Folder path where the transform notebook is located in Databricks workspace||Shared/Common/C2|
 |NotebookName|U|Name of the Databricks transform notebook|C2Transform-FromDWH-ToC2-Generic|
+|CustomParameters|U|Custom JSON Object to be passed to the Databricks notebooks Example - Conditional logic can be passed to L1Transform-Generic 
 |InputType|U|Type of data source for this transformation. Allowed values - Raw, Curated, Datawarehouse||
 |InputFileSystem|U|File system/container of input file. The input file could be in raw zone, trusted zone or curated  zone||trusted|
 |InputFileFolder|U|Folder where the input files are located||erp/gl/YYYY/MM|
 |InputFile|U|Input file name||erp_gl_YYYYMMDD_HH_GUID.parquet|
 |InputFileDelimiter|U|Column Separator of input file when the file is CSV, TXT or tab separated. Not applicable for JSON, Parquet, ORC, XML files||\||
 |InputFileHeaderFlag|U|Flag (1/0) to indicate if the input file has a header. Header=1, No Header=0||1|
-|InputDWTable|U|Input DWHTable||FIN.GL|
-|DeltaName|U|High watermark timestamp column name for input DWH table||LAST_UPDATED|
-|LastDeltaDate|U|High watermark value for delta column||Today|
-|LastDeltaNumber|U||||High watermark running number column name for input DWH table||
+|InputEntityName|U|Input DeltaLake table||dta.Salesforce_Contact|
+|DeltaName|U|High watermark timestamp column name for input DeltaLake||LAST_UPDATED|
+|LastWatermarkDate|U|High watermark value for delta column||Today|
+|LastWatermarkNumber|U||||High watermark running number column name for input DWH table||
 |MaxIntervalMinutes|U|Maximum time range in minutes for which data is extracted. The data is extracted from source for the range from LastDeltaDate to (LastDeltaDate +MaxIntervalMinutes). If not specified the date range for extract is between LastDeltaDate and Now||*1 Day =1440 minutes,Daily Extract *1440/24= Hourly extract|
 |MaxIntervalNumber|U|Maximum number range for which data is extracted. The data is extracted from source for the range from LastDeltaNumber to (LastDeltaNumber +MaxIntervalNumber). If not specified the number range for extract is between LastDeltaNumber and current|||
 |MaxRetries|U|Maximum number of times a failed transformation will try to re-run before it gives up.||3||
@@ -189,10 +186,11 @@ Typical L2 Transformations:
 |OutputL2CuratedFileDelimiter|U|Column Separator of transformed file when the file is CSV, TXT or tab separated. Not applicable for JSON, Parquet, ORC, XML files||\||
 |OutputL2CuratedFileFormat|U|Type of transformed file||Parquet/ORC/CSV|
 |OutputL2CuratedFileWriteMode|U|Control field that determines how the transformed data is written to curated file. Valid values are append, overwrite,ignore,error or errorifexists|overwrite|append|
-|OutputDWStagingTable|U|Temporary DWH table that stages the transformed data for MERGE updates ||STG.FIN_GLSnapshot|
 |LookupColumns|U|Unique Key Columns that is required for MERGE updates. If there are multiple columns separate them with a pipe (\|)|| company_code\|gl_code\|start_date|
-|OutputDWTable|U|DWH table that stores the transformed data||FIN.GL_Snapshot|
-|OutputDWTableWriteMode|U|Control field that determines how the transformed data is written to DWH table. Valid values are append, overwrite,ignore,error or errorifexists|append|append|
+|OutputEntityName|U|DeltaLake table name||dta.Salesforce_Account|
+|OuputEntityFileSystem|U|File system/container where DeltaLake Table is stored||raw-zone|
+|OuputEntityFolder|U|Unique folder where the DeltaLake Table is stored||salesforce/account|
+|OutputEntityWriteMode|U|Control field that determines how the transformed data is written to DeltaTable. Valid values are append, overwrite,ignore,error or errorifexists|append|append|
 |ActiveFlag|U|Flag(1/0) to activate/deactivate the transform. Active=1|||
 |CreatedBy|S|User who created this record|LoginID||
 |CreatedTimestamp|S|Timestamp of record creation|Now||
