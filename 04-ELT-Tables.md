@@ -95,7 +95,8 @@ Typical business rules for L1 Transformations:
 |InputRawFileDelimiter|U|Column Separator of raw file when the file is CSV, TXT or tab separated. Not applicable for JSON, Parquet, ORC, XML files||\||
 |InputFileHeaderFlag|U|Flag (1/0) to indicate if the raw file has a header. Header=1, No Header=0||1|
 |OuputEntityFileSystem|U|File system/container where DeltaLake Table is stored||raw-zone|
-|OutputEntityName|U|Unique folder where the DeltaLake Table is stored||salesforce/account|
+|OuputEntityFolder|U|Unique folder where the DeltaLake Table is stored||salesforce/account|
+|OutputEntityName|U|DeltaLake table name||salesforce/account|
 |OutputEntityWriteMode|U|Control field that determines how the transformed data is written to DeltaTable. Valid values are append, overwrite, ignore, error or errorifexists. "overwrite" – truncates all existing records from table before inserting new records. Use this if every load is a drop and full reload. "append" – keeps existing records, and inserts/updates new records into the table. Use this for delta loads. "ignore" – skips the insert/update if the data already exists in table. "error" or "errorifexists" – throws an exception if data already exists|append||
 |MaxRetries|U|Maximum number of times a failed transform will try to re-run before it gives up.|3||
 |DeltaName|U|Delta column name, same value as the ingest record DeltaName||last_updated|
