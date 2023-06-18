@@ -258,4 +258,4 @@ NOTE: By principal we recommend extracting all the columns, though only when gov
 
 | **Column**                    | **System/User**|**Description**|**Default**|**Example**|
 |:---------------------------|:-------------|:-------------|:-------------|:-------------|
-|MappingID|S|System generated running number to identify a unique row||
+|MappingID|S|System generated running number to identify a unique row|||
