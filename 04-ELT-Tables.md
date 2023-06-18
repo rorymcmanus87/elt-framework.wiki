@@ -250,3 +250,12 @@ L2TransformInstance table records the execution of each run of an L2 transform p
 |ModifiedTimestamp|S|Timestamp of record creation|Now||
 
 ***
+
+# 6. ColumnMapping
+Column Mapping table records attributes used when a source system or governence requires selecting particular columns. This table is populated from the Post Deployment scripts.
+
+NOTE: By principal we recommend extracting all the columns, though only when governence or the source system does not allow it.
+
+| **Column**                    | **System/User**|**Description**|**Default**|**Example**|
+|:---------------------------|:-------------|:-------------|:-------------|:-------------|
+|MappingID|S|System generated running number to identify a unique row||
