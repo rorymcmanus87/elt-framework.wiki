@@ -259,3 +259,16 @@ NOTE: By principal we recommend extracting all the columns, though only when gov
 | **Column**                    | **System/User**|**Description**|**Default**|**Example**|
 |:---------------------------|:-------------|:-------------|:-------------|:-------------|
 |MappingID|S|System generated running number to identify a unique row|||
+|L1TransformID|S|L1Transform Definition ID|||
+|L2TransformID|S|L2Transform Definition ID|||
+|L2TransformID|S|L2Transform Definition ID|||
+|SourceName|U|Source Column Name||Column1|
+|TargetName|U|Source Column Name||FirstName|
+|Description|U|Mapping Description||Change column name|
+|TargetOrdinalPosition|U|Column position order||1|
+|ActiveFlag|U|Flag(1/0) to activate/deactivate the transform. Active=1|||
+|CreatedBy|S|User who created this record|LoginID||
+|CreatedTimestamp|S|Timestamp of record creation|Now||
+|ModifiedBy|S|User who modified this record|LoginID||
+|ModifiedTimestamp|S|Timestamp of record creation|Now||
+
